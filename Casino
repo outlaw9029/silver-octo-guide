@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultimate Accessible Neon Arcade Slots</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500&display=swap');
+  body {
+    margin: 0;
+    font-family: 'Orbitron', sans-serif;
+    background: #0a0a0f;
+    color: #fff;
+    overflow-x: hidden;
+  }
+  header {
+    text-align: center;
+    padding: 1.5rem;
+    background: linear-gradient(90deg, #7f00ff, #00f0ff);
+    box-shadow: 0 0 20px #0ff;
+  }
+  header h1 { margin: 0; font-size: 2rem; text-shadow: 0 0 10px #0ff; }
+  header p { font-size: 1rem; text-shadow: 0 0 5px #ff0; }
+  main {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 0.8rem;
+    padding: 0.8rem;
+  }
+  .ad-placeholder {
+    background: #111;
+    border: 2px solid #0ff;
+    border-radius: 12px;
+    height: 160px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #0ff;
+    font-size: 1rem;
+    text-align: center;
+    box-shadow: 0 0 8px #0ff inset;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .ad-placeholder:hover,
+  .ad-placeholder:focus {
+    transform: scale(1.05);
+    box-shadow: 0 0 18px #0ff, 0 0 25px #f0f inset;
+    outline: 3px solid #ff0;
+  }
+  .slot-game {
+    background: #111;
+    border: 2px solid #ff00ff;
+    border-radius: 12px;
+    text-align: center;
+    padding: 0.8rem;
+    box-shadow: 0 0 12px #ff0 inset, 0 0 18px #0ff;
+    color: #fff;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .slot-game:hover,
+  .slot-game:focus-within {
+    transform: scale(1.02);
+    box-shadow: 0 0 22px #f0f, 0 0 22px #0ff inset;
+  }
+  .slot-reels {
+    display: flex;
+    justify-content: center;
+    font-size: 1.8rem;
+    margin: 0.8rem 0;
+  }
+  button {
+    padding: 0.6rem 1rem;
+    font-size: 1rem;
+    cursor: pointer;
+    background: #0ff;
+    border: none;
+    border-radius: 8px;
+    color: #111;
+    font-weight: bold;
+    transition: background 0.3s, transform 0.2s;
+  }
+  button:hover,
+  button:focus {
+    background: #ff0;
+    transform: scale(1.1);
+    outline: 3px solid #fff;
+  }
+  #music-toggle {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    z-index: 999;
+    padding: 0.5rem 0.8rem;
+    border-radius: 8px;
+    background: #ff0;
+    color: #111;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 0 10px #0ff;
+  }
+  footer { text-align: center; padding: 1rem; background: #111; color: #0ff; box-shadow: 0 -5px 15px #0ff inset; }
+  #particles { position: fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:-1; }
+</style>
+</head>
+<body>
+<canvas id="particles"></canvas>
+<button id="music-toggle" aria-label="Toggle background music">Mute</button>
+<audio id="bg-music" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_4b2d514c60.mp3?filename=retro-arcade-loop-113921.mp3" loop autoplay></audio>
+
+<header>
+  <h1>Ultimate Accessible Neon Arcade Slots</h1>
+  <p>Touch-friendly, accessible, and fun!</p>
+</header>
+
+<main id="main-content">
+  ${Array.from({length:100}, (_, i)=>`<div class="ad-placeholder" tabindex="0" aria-label="Advertisement placeholder ${i+1}">Ad ${i+1}</div>`).join('')}
+  ${Array.from({length:20}, (_, i)=>`
+    <div class="slot-game" tabindex="0" aria-label="Slot Game ${i+1}">
+      <h2>Slot Game ${i+1}</h2>
+      <div class="slot-reels" id="reels${i+1}" aria-live="polite" aria-label="Slot reels">🚀 🪐 🤖</div>
+      <button onclick="spin('reels${i+1}')" aria-label="Spin Slot Game ${i+1}">Spin!</button>
+    </div>
+  `).join('')}
+</main>
+
+<footer>
+  <p>&copy; 2025 Neon Arcade Hub. All ads are placeholders.</p>
+</footer>
+
+<script>
+// Music toggle
+const music = document.getElementById('bg-music');
+const toggle = document.getElementById('music-toggle');
+toggle.addEventListener('click',()=>{
+  if(music.paused){music.play(); toggle.textContent='Mute';}
+  else{music.pause(); toggle.textContent='Unmute';}
+});
+
+// Slot spin function with jackpot
+function spin(reelId){
+  const symbols=["🚀","🪐","🤖","👾","💎","⚡","🔮","7️⃣","⭐","🛸"];
+  const reel=document.getElementById(reelId);
+  let spinCount=0;
+  const interval=setInterval(()=>{
+    let result=[];
+    for(let i=0;i<3;i++){result.push(symbols[Math.floor(Math.random()*symbols.length)]);}
+    reel.textContent=result.join(' ');
+    spinCount++;
+    if(spinCount>12){
+      clearInterval(interval);
+      new Audio('https://freesound.org/data/previews/331/331912_3248244-lq.mp3').play().catch(()=>{});
+      const arr=reel.textContent.split(' ');
+      if(arr[0]===arr[1] && arr[1]===arr[2]){fireworks();}
+    }
+  },100);
+}
+
+// Fireworks animation
+function fireworks(){
+  const confettiColors=["#ff0","#0ff","#f0f","#fff"];
+  for(let i=0;i<100;i++){
+    const div=document.createElement('div');
+    div.style.position='fixed';
+    div.style.left=Math.random()*window.innerWidth+'px';
+    div.style.top=Math.random()*window.innerHeight+'px';
+    div.style.width='8px';
+    div.style.height='8px';
+    div.style.background=confettiColors[Math.floor(Math.random()*confettiColors.length)];
+    div.style.borderRadius='50%';
+    div.style.pointerEvents='none';
+    div.style.opacity='1';
+    div.style.transition='all 1.5s linear';
+    document.body.appendChild(div);
+    setTimeout(()=>{
+      div.style.top=parseInt(div.style.top)+Math.random()*200-100+'px';
+      div.style.left=parseInt(div.style.left)+Math.random()*200-100+'px';
+      div.style.opacity='0';
+    },50);
+    setTimeout(()=>{div.remove();},1500);
+  }
+}
+
+// Particle background
+const canvas=document.getElementById('particles');
+const ctx=canvas.getContext('2d');
+let particlesArray=[];
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+class Particle{constructor(){this.x=Math.random()*canvas.width;this.y=Math.random()*canvas.height;this.size=Math.random()*3+1;this.speedX=(Math.random()-0.5)*1.5;this.speedY=(Math.random()-0.5)*1.5;this.color=`hsl(${Math.random()*360},100%,50%)`;}update(){this.x+=this.speedX;this.y+=this.speedY;if(this.x<0||this.x>canvas.width)this.speedX*=-1;if(this.y<0||this.y>canvas.height)this.speedY*=-1;}draw(){ctx.fillStyle=this.color;ctx.beginPath();ctx.arc(this.x,this.y,this.size,0,Math.PI*2);ctx.fill();}}
+function initParticles(){particlesArray=[];for(let i=0;i<200;i++){particlesArray.push(new Particle());}}
+function animateParticles(){ctx.clearRect(0,0,canvas.width,canvas.height);particlesArray.forEach(p=>{p.update();p.draw();});requestAnimationFrame(animateParticles);}
+window.addEventListener('resize',()=>{canvas.width=window.innerWidth;canvas.height=window.innerHeight;initParticles();});
+initParticles();animateParticles();
+
+// Infinite scroll
+window.addEventListener('scroll',()=>{
+  if(window.innerHeight+window.scrollY>=document.body.offsetHeight-500){
+    const main=document.getElementById('main-content');
+    for(let i=0;i<5;i++){
+      const ad=document.createElement('div'); ad.className='ad-placeholder'; ad.tabIndex=0; ad.setAttribute('aria-label','Advertisement placeholder extra'); ad.textContent='Ad +'; main.appendChild(ad);
+      const game=document.createElement('div'); game.className='slot-game'; game.tabIndex=0; game.setAttribute('aria-label','Extra Slot Game');
+      const id='reelsExtra'+Math.floor(Math.random()*10000);
+      game.innerHTML=`<h2>Slot Game Extra</h2><div class="slot-reels" id="${id}" aria-live="pol
